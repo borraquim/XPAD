@@ -9,6 +9,16 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: gradle assembleDebug
+      - run: |
+          if [ -f XPad.zip ]; then
+            unzip -oq XPad.zip -d /tmp/p
+            cd /tmp/p/XPad
+          fi
+          if [ ! -f settings.gradle ] || [ ! -f app/xpad.c ]; then
+            echo "::error::Faltam arquivos do projeto. Envie o XPad.zip ao repositorio."
+            exit 1
+          fi
+          gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/XPad.apk"
       - uses: actions/upload-artifact@v4
-        with: { name: XPad-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: XPad-apk, path: XPad.apk }
